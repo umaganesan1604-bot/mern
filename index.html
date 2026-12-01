@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+     <script src="script.js"></script> 
+</head>
+<body>
+    <h1 id="u">Hiii umsssss</h1>
+    <p class="tit">How are you??</p>
+    <p class="tit">Yeah im fine...</p>
+    <h3 class="frnds">Umaa</h3>
+    <h3 class="frnds">Elavammaa</h3>
+    <h3 class="frnds">Haruu</h3>
+    <h3 class="frnds">Nikkiii</h3>
+    <button id="btn">click</button>
+    <h4 id="h4">button color changed</h4>
+    <button id="btn1">click here</button>
+    <h5 id="h5"></h5>
+    
+</body>
+<script>
+document.getElementById("u").style.color="red";
+let ele=document.getElementsByClassName("tit")
+for(let i=0;i<ele.length;i++){
+    ele[i].style.color="yellow";
+    ele[i].style.bacckgroundColor="green"
+    ele[i].style.fontSize="50px";
+}
+
+
+let button=document.getElementById("btn")
+button.addEventListener("click",()=>{
+document.getElementById("h4").style.color="red"
+})
+let elem=document.getElementById("btn1")
+elem.addEventListener("dblclick",()=>{
+document.getElementById("h5").innerHTML="h5 executed"
+})
+
+let el=document.querySelectorAll("h3");
+for(let i=0;i<el.length;i++){
+    el[i].style.color="green";
+}
+
+let elem1=document
+
+    </script>
+</html>
+
+
+//app.jsx
+rafce
+const App =() =>{
+    let text="name"
+    return{
+        <>
+        <h1>hello guyss</h1>
+        <p>this is csbs class</p>
+        <h3>welcome {text}</h3>
+    }
+}
