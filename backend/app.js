@@ -19,7 +19,7 @@ app.use(helmet());
 // Student API routes
 app.use("/api/student", studentRouter);
 
-app.get("api/student", (req, res) => {
+app.get("/api/student", (req, res) => {
   res.send("Student API is running");
 });
 

@@ -1,4 +1,6 @@
-import Student from "../model/student.js";
+import Student from "../model/Student.js";
+import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
+import bcrypt from "bcrypt";
 
 //get all students
 export const getStudents=async(req,res)=>{
@@ -13,12 +15,31 @@ export const getStudents=async(req,res)=>{
 // add student
  export const addStudent=async(req,res)=>{
     try{
-    const student=await Student.insertOne(req.body);
-    res.status(201).json(student);}
-    catch(err){
-        res.status(400).json({message:err.message});
+    let imageUrl="";
+    let imagePublicId="";
+
+    if(req.file){
+        const result=await uploadToCloudinary(req.file.buffer);
+        imageUrl=result.secure_url;
+        imagePublicId=result.public_id;
     }
 
+    const student=await Student.create({
+        name:req.body.name,
+        email:req.body.email,
+        department:req.body.department,
+        age:req.body.age,
+        imageUrl: imageUrl,
+        imagePublicId: imagePublicId
+    });
+    if(!student){
+        return res.status(400).json({message:"Student not created"});
+    }else{
+    res.status(201).json({message: "Student created successfully",student});
+    }
+    }catch(err){
+        res.status(500).json({message:err.message});
+    }
 };
 //get one student
 export const getStudent=async(req,res)=>{
@@ -62,4 +83,22 @@ export const deleteStudent=async(req,res)=>{
     res.status(500).json({message:err.message});
 }
 
-}
+};
+//register student
+
+export const registerStudent=async(req,res)=>{
+    try{
+        const hashedPassword=await bcrypt.hash(req.body.password,10);
+        const student=await Student.create({
+            name:req.body.name,
+            email:req.body.email,
+            department:req.body.department,
+            age:req.body.age,
+            password:hashedPassword,
+            role:"student"
+        });
+        res.status(201).json({message: "Student registered successfully", student});
+    }catch(err){
+        res.status(500).json({message:err.message});
+    }
+};

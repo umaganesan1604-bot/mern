@@ -1,7 +1,8 @@
 function validateSchema(req,res,next){
     const {name,email,department,age}=req.body;
+    const studentAge=Number(age);
     if(typeof(name) !== "string"||typeof(email)!=="string" || typeof(department)!=="string"
-|| typeof(age) !== "number"){
+|| age === undefined || age===""){
      return res.json({
         "message":"invalid input"
      })                         
@@ -11,6 +12,7 @@ function validateSchema(req,res,next){
         "message":"invalid input"
     })
  }
+ req.body.age=studentAge;
  next();
 }
 export default validateSchema;
