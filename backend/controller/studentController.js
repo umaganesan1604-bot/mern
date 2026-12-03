@@ -1,6 +1,7 @@
 import Student from "../model/Student.js";
 import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
 //get all students
 export const getStudents=async(req,res)=>{
@@ -102,3 +103,79 @@ export const registerStudent=async(req,res)=>{
         res.status(500).json({message:err.message});
     }
 };
+
+
+// Login student
+export const loginStudent = async (req, res) => {
+    try {
+        const student = await Student.findOne({
+            email: req.body.email
+        }).select("+password");
+
+        if (!student) {
+            return res.status(404).json({
+                message: "Student not found"
+            });
+        }
+
+        const isMatch = await bcrypt.compare(
+            req.body.password,
+            student.password
+        );
+
+        if (!isMatch) {
+            return res.status(400).json({
+                message: "Invalid credentials"
+            });
+        }
+
+        // Generate JWT token
+        const token = jwt.sign(
+            {
+                id: student._id,
+                name: student.name,
+                role: student.role
+            },
+            process.env.JWT_SECRET,
+            { expiresIn: "1d" }
+        );
+
+        // Store token in HTTP-only cookie
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+            maxAge: 24 * 60 * 60 * 1000
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Login successful"
+        });
+
+    } catch (error) {
+        console.log("Login error:", error);
+
+        return res.status(500).json({
+            message: "Internal server error"
+        });
+    }
+};
+
+//get profile 
+
+
+export const getProfile=async(req,res)=>{
+    try{    
+        const student=await Student.findById(req.user.id).select("-password");
+        res.json({
+            success:true,
+            student
+        });
+    }catch(error){
+        res.status(500).json({message:err.message});
+    }
+    
+};
+
+
