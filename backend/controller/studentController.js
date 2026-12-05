@@ -24,12 +24,14 @@ export const getStudents=async(req,res)=>{
         imageUrl=result.secure_url;
         imagePublicId=result.public_id;
     }
-
+    const hashedPassword = await bcrypt.hash(req.body.password, 10);
     const student=await Student.create({
         name:req.body.name,
         email:req.body.email,
         department:req.body.department,
         age:req.body.age,
+        password:hashedPassword,
+        role:req.body.role,
         imageUrl: imageUrl,
         imagePublicId: imagePublicId
     });
@@ -96,7 +98,7 @@ export const registerStudent=async(req,res)=>{
             department:req.body.department,
             age:req.body.age,
             password:hashedPassword,
-            role:"student"
+            role:"admin"
         });
         res.status(201).json({message: "Student registered successfully", student});
     }catch(err){

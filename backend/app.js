@@ -5,6 +5,7 @@ import errorHandler from "./middleware/errorHandler.js";
 import studentRouter from "./route/studentRouter.js";
 import cors from "cors";
 import cookieParser from "cookie-parser"; 
+import aiRouter from "./route/aiRouter.js";
 
 const app = express();
 app.use(cors({
@@ -14,6 +15,8 @@ app.use(cors({
 
 // Read JSON data
 app.use(express.json());
+//api
+app.use("/api/ai",aiRouter);
 //read cookies
 app.use(cookieParser());
 
