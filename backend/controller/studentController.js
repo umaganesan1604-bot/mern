@@ -2,11 +2,14 @@ import Student from "../model/Student.js";
 import { uploadToCloudinary } from "../utils/uploadToCloudinary.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import logger from "../utils/logger.js";
 
 //get all students
 export const getStudents=async(req,res)=>{
     try{
     const students=await Student.find();
+    //audit log
+    logger.info("All Students Fetched");
     res.status(200).json(students);
     }catch(err){
     res.status(500).json({message:err.message})
@@ -35,12 +38,20 @@ export const getStudents=async(req,res)=>{
         imageUrl: imageUrl,
         imagePublicId: imagePublicId
     });
+
+    //audit log
+    logger.info("Student Added",{
+        studentId:student._id
+    });
     if(!student){
         return res.status(400).json({message:"Student not created"});
     }else{
     res.status(201).json({message: "Student created successfully",student});
     }
     }catch(err){
+        logger.error("Error adding student",{
+            error:err.message,
+        email: req.body.email});
         res.status(500).json({message:err.message});
     }
 };
@@ -67,6 +78,10 @@ export const updateStudent=async(req,res)=>{
     if(!student){
         return res.status(404).json({"message":"Student not found"});                              
     } 
+    //Audit log
+     logger.info("Student Updated",{
+        studentId:student._id
+    });
         res.status(201).json(student);
 }catch(err){
     res.status(400).json({message:err.message});
@@ -80,7 +95,11 @@ export const deleteStudent=async(req,res)=>{
     const student=await Student.findByIdAndDelete(req.params.id);       
     if(!student){
          return res.status(404).json({"message":"Student not found"});
-    }                 
+    }  
+    //Audit log
+     logger.info("Student Deleted",{
+        studentId:student._id
+    });               
            res.status(200).json({"message":"Student deleted successfully"});
 }catch(err){
     res.status(500).json({message:err.message});
@@ -98,8 +117,12 @@ export const registerStudent=async(req,res)=>{
             department:req.body.department,
             age:req.body.age,
             password:hashedPassword,
-            role:"admin"
+            role:"student"
         });
+        //audit logs
+         logger.info("Student Registered",{
+        studentId:student._id
+    });
         res.status(201).json({message: "Student registered successfully", student});
     }catch(err){
         res.status(500).json({message:err.message});
@@ -127,9 +150,14 @@ export const loginStudent = async (req, res) => {
 
         if (!isMatch) {
             return res.status(400).json({
-                message: "Invalid credentials"
+                message: "Invalid password"
             });
         }
+        //audit logs
+         logger.info("Student Logged in",{
+        studentId:student._id,
+        email:student.email
+    });
 
         // Generate JWT token
         const token = jwt.sign(
@@ -145,8 +173,8 @@ export const loginStudent = async (req, res) => {
         // Store token in HTTP-only cookie
         res.cookie("token", token, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            secure: true,//process.env.NODE_ENV === "production",
+            sameSite:"none",//"lax"
             maxAge: 24 * 60 * 60 * 1000
         });
 
@@ -175,7 +203,7 @@ export const getProfile=async(req,res)=>{
             student
         });
     }catch(error){
-        res.status(500).json({message:err.message});
+        res.status(500).json({message:error.message});
     }
     
 };

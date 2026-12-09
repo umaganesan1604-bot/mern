@@ -7,9 +7,10 @@ import cors from "cors";
 import cookieParser from "cookie-parser"; 
 import aiRouter from "./route/aiRouter.js";
 
+
 const app = express();
 app.use(cors({
-  origin:"http://localhost:5173",
+  origin:process.env.CLIENT_URL,//"http://localhost:5173",//process.env.CLIENT_URL,
   credentials:true
 }));
 
@@ -24,10 +25,19 @@ app.use(cookieParser());
 app.use(helmet());
 
 // Student API routes
-app.use("/api/student", studentRouter);
+app.use("/api/students", studentRouter);
 
-app.get("/api/student", (req, res) => {
-  res.send("Student API is running");
+app.get("/api/student", (req,res) => {
+  res.status(200).json({
+    message: "Student API is running"
+  });
+});
+
+app.get("/health",(req,res)=>{
+  res.status(200).json({
+    success:true,
+    message:"Backend is running"
+  });
 });
 
 // Error handler
